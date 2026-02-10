@@ -37,8 +37,8 @@
 #define  DEBUG_USART_CLK                RCC_APB2_PERIPH_UART1
 #define  DEBUG_USART_APBClkENx          RCC_APBPeriphClk_Enable2
 #define  DEBUG_USART_BaudRate           115200
-// SYSCLK/HCLK/PCLK 将配置为 48MHz，所以这里使用 48MHz 作为串口时钟频率
-#define  DEBUG_USART_UclkFreq           48000000
+// SYSCLK/HCLK/PCLK 将配置为 64MHz，所以这里使用 64MHz 作为串口时钟频率
+#define  DEBUG_USART_UclkFreq           64000000
  
  //UARTx GPIO
  #define  DEBUG_USART_GPIO_CLK           RCC_AHB_PERIPH_GPIOA
@@ -119,27 +119,29 @@
     // 使能 FLASH 外设时钟
     RCC_AHBPeriphClk_Enable(RCC_AHB_PERIPH_FLASH, ENABLE);
 
-    // 使能外部高速晶振 HSE，实际板子晶振为 8MHz
+    /* 0. HSE 使能，板载外部晶振为 8MHz */
     RCC_HSE_Enable(RCC_HSE_MODE_OSC, 8000000, RCC_HSE_DRIVER_NORMAL, RCC_HSE_FLT_CLOSE);
 
-    // 使能 PLL，时钟源为 HSEOSC：8MHz * 6 = 48MHz
-    RCC_PLL_Enable(RCC_PLLSOURCE_HSEOSC, 8000000, RCC_PLL_MUL_6);
+    /* 1. 设置 HCLK 和 PCLK 分频系数：均为 1 分频 */
+    RCC_HCLKPRS_Config(RCC_HCLK_DIV1);
+    RCC_PCLKPRS_Config(RCC_PCLK_DIV1);
 
-    // 频率大于 24MHz，需要配置 Flash 等待周期为 2
-    FLASH_SetLatency(FLASH_Latency_2);
+    /* 2. 使能 PLL：通过 HSE 倍频到 64MHz (8MHz × 8) */
+    RCC_PLL_Enable(RCC_PLLSOURCE_HSEOSC, 8000000, RCC_PLL_MUL_8);
 
-    // 切换系统时钟到 PLL，目标 SYSCLK = HCLK = PCLK
+    /* 当 HCLK 大于 48MHz、小于等于 72MHz：设置 FLASH 读等待周期为 3 cycle */
+    FLASH_SetLatency(FLASH_Latency_3);
+
+    /* 3. 时钟切换到 PLL，得到 SYSCLK = HCLK = PCLK = 64MHz */
     res = RCC_SysClk_Switch(RCC_SYSCLKSRC_PLL);
-
-    // 若切换失败，可在此添加错误处理（目前简单忽略）
     (void)res;
 
-    // 可选：切到 PLL 后关闭 HSI，节省功耗
+    /* 可选：切到 PLL 后关闭 HSI，节省功耗 */
     RCC_HSI_Disable();
 
-    // 外设时钟使能（GPIO、UART 等）
-     RCC_AHBPeriphClk_Enable(DEBUG_USART_GPIO_CLK, ENABLE);
-     DEBUG_USART_APBClkENx(DEBUG_USART_CLK, ENABLE);
+    /* 4. 外设时钟使能（GPIO、UART 等） */
+    RCC_AHBPeriphClk_Enable(DEBUG_USART_GPIO_CLK, ENABLE);
+    DEBUG_USART_APBClkENx(DEBUG_USART_CLK, ENABLE);
  }
  
  /**
