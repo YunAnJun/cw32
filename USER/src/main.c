@@ -26,7 +26,9 @@
 /******************************************************************************
  * Include files
  ******************************************************************************/
- #include "main.h"
+#include "main.h"
+#include "cw32f030_rcc.h"
+#include "cw32f030_flash.h"
  /******************************************************************************
   * Local pre-processor symbols/macros ('#define')
   ******************************************************************************/
@@ -35,7 +37,8 @@
 #define  DEBUG_USART_CLK                RCC_APB2_PERIPH_UART1
 #define  DEBUG_USART_APBClkENx          RCC_APBPeriphClk_Enable2
 #define  DEBUG_USART_BaudRate           115200
-#define  DEBUG_USART_UclkFreq           8000000
+// SYSCLK/HCLK/PCLK 将配置为 48MHz，所以这里使用 48MHz 作为串口时钟频率
+#define  DEBUG_USART_UclkFreq           48000000
  
  //UARTx GPIO
  #define  DEBUG_USART_GPIO_CLK           RCC_AHB_PERIPH_GPIOA
@@ -111,9 +114,27 @@
   */
  void RCC_Configuration(void)
  {
-     //SYSCLK = HSI = 8MHz = HCLK = PCLK
-     RCC_HSI_Enable(RCC_HSIOSC_DIV6);
-     //外设时钟使能
+    uint8_t res;
+
+    // 使能 FLASH 外设时钟
+    RCC_AHBPeriphClk_Enable(RCC_AHB_PERIPH_FLASH, ENABLE);
+
+    // 先使能 HSI，配置为 HSIOSC/2 = 24MHz，作为 PLL 时钟源
+    RCC_HSI_Enable(RCC_HSIOSC_DIV2);
+
+    // 使能 PLL，时钟源为 HSI，24MHz * 2 = 48MHz
+    RCC_PLL_Enable(RCC_PLLSOURCE_HSI, 24000000, RCC_PLL_MUL_2);
+
+    // 频率大于 24MHz，需要配置 Flash 等待周期为 2
+    FLASH_SetLatency(FLASH_Latency_2);
+
+    // 切换系统时钟到 PLL，得到 SYSCLK = HCLK = PCLK = 48MHz
+    res = RCC_SysClk_Switch(RCC_SYSCLKSRC_PLL);
+
+    // 若切换失败，可在此添加错误处理（目前简单忽略）
+    (void)res;
+
+    // 外设时钟使能（GPIO、UART 等）
      RCC_AHBPeriphClk_Enable(DEBUG_USART_GPIO_CLK, ENABLE);
      DEBUG_USART_APBClkENx(DEBUG_USART_CLK, ENABLE);
  }
