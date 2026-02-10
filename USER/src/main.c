@@ -30,12 +30,12 @@
  /******************************************************************************
   * Local pre-processor symbols/macros ('#define')
   ******************************************************************************/
- //UARTx
- #define  DEBUG_USARTx                   CW_UART1
- #define  DEBUG_USART_CLK                RCC_APB2_PERIPH_UART1
- #define  DEBUG_USART_APBClkENx          RCC_APBPeriphClk_Enable2
- #define  DEBUG_USART_BaudRate           9600
- #define  DEBUG_USART_UclkFreq           8000000
+//UARTx
+#define  DEBUG_USARTx                   CW_UART1
+#define  DEBUG_USART_CLK                RCC_APB2_PERIPH_UART1
+#define  DEBUG_USART_APBClkENx          RCC_APBPeriphClk_Enable2
+#define  DEBUG_USART_BaudRate           115200
+#define  DEBUG_USART_UclkFreq           8000000
  
  //UARTx GPIO
  #define  DEBUG_USART_GPIO_CLK           RCC_AHB_PERIPH_GPIOA
@@ -98,7 +98,8 @@
      GPIO_Configuration();
      //配置UART
      UART_Configuration();
-     printf("\r\n UART Printf Example\r\n");
+    printf("\r\n UART Printf Example\r\n");
+    printf("Compile Date: %s %s\r\n", __DATE__, __TIME__);
      while (1)
      {
      }
