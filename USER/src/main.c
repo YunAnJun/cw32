@@ -119,20 +119,23 @@
     // 使能 FLASH 外设时钟
     RCC_AHBPeriphClk_Enable(RCC_AHB_PERIPH_FLASH, ENABLE);
 
-    // 先使能 HSI，配置为 HSIOSC/2 = 24MHz，作为 PLL 时钟源
-    RCC_HSI_Enable(RCC_HSIOSC_DIV2);
+    // 使能外部高速晶振 HSE，实际板子晶振为 8MHz
+    RCC_HSE_Enable(RCC_HSE_MODE_OSC, 8000000, RCC_HSE_DRIVER_NORMAL, RCC_HSE_FLT_CLOSE);
 
-    // 使能 PLL，时钟源为 HSI，24MHz * 2 = 48MHz
-    RCC_PLL_Enable(RCC_PLLSOURCE_HSI, 24000000, RCC_PLL_MUL_2);
+    // 使能 PLL，时钟源为 HSEOSC：8MHz * 6 = 48MHz
+    RCC_PLL_Enable(RCC_PLLSOURCE_HSEOSC, 8000000, RCC_PLL_MUL_6);
 
     // 频率大于 24MHz，需要配置 Flash 等待周期为 2
     FLASH_SetLatency(FLASH_Latency_2);
 
-    // 切换系统时钟到 PLL，得到 SYSCLK = HCLK = PCLK = 48MHz
+    // 切换系统时钟到 PLL，目标 SYSCLK = HCLK = PCLK
     res = RCC_SysClk_Switch(RCC_SYSCLKSRC_PLL);
 
     // 若切换失败，可在此添加错误处理（目前简单忽略）
     (void)res;
+
+    // 可选：切到 PLL 后关闭 HSI，节省功耗
+    RCC_HSI_Disable();
 
     // 外设时钟使能（GPIO、UART 等）
      RCC_AHBPeriphClk_Enable(DEBUG_USART_GPIO_CLK, ENABLE);
