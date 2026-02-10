@@ -29,6 +29,7 @@
 #include "main.h"
 #include "cw32f030_rcc.h"
 #include "cw32f030_flash.h"
+#include "cw32f030_systick.h"
  /******************************************************************************
   * Local pre-processor symbols/macros ('#define')
   ******************************************************************************/
@@ -97,14 +98,26 @@
  {
      //配置RCC
      RCC_Configuration();
+    // 初始化 SysTick，1ms 节拍，时钟频率与系统时钟一致（本工程为 64MHz）
+    InitTick(DEBUG_USART_UclkFreq);
      //配置GPIO
      GPIO_Configuration();
      //配置UART
      UART_Configuration();
     printf("\r\n UART Printf Example\r\n");
     printf("Compile Date: %s %s\r\n", __DATE__, __TIME__);
+
+    uint32_t lastTick = GetTick();
+    uint32_t seconds  = 0;
+
      while (1)
      {
+        if ((GetTick() - lastTick) >= 1000U)
+        {
+            lastTick += 1000U;
+            printf("Timestamp: %lu s\r\n", (unsigned long)seconds);
+            seconds++;
+        }
      }
  }
  
