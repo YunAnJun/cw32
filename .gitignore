@@ -1,0 +1,39 @@
+# Build directory
+build/
+
+# Object files
+*.o
+*.obj
+
+# Preprocessor files
+*.i
+*.ii
+
+# Assembly listing files
+*.lst
+
+# Dependency files
+*.d
+
+# Compiled files
+*.elf
+*.hex
+*.bin
+*.map
+
+# Debug files
+*.su
+*.idb
+*.pdb
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
