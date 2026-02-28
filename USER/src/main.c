@@ -30,6 +30,9 @@
 #include "cw32f030_rcc.h"
 #include "cw32f030_flash.h"
 #include "cw32f030_systick.h"
+#include "pt_module.h"
+#include "ulog.h"
+#include "ulog_port.h"
  /******************************************************************************
   * Local pre-processor symbols/macros ('#define')
   ******************************************************************************/
@@ -104,21 +107,19 @@
      GPIO_Configuration();
      //配置UART
      UART_Configuration();
-    printf("\r\n UART Printf Example\r\n");
-    printf("Compile Date: %s %s\r\n", __DATE__, __TIME__);
+   printf("\r\n UART Printf Example (Y_OS)\r\n");
+   printf("Compile Date: %s %s\r\n", __DATE__, __TIME__);
 
-    uint32_t lastTick = GetTick();
-    uint32_t seconds  = 0;
+   ulog_port_init();
+   ULOG_INFO("ulog ready (printf -> UART)");
 
-     while (1)
-     {
-        if ((GetTick() - lastTick) >= 1000U)
-        {
-            lastTick += 1000U;
-            printf("Timestamp: %lu s\r\n", (unsigned long)seconds);
-            seconds++;
-        }
-     }
+   /* 启动 Y_OS 调度器（不会返回） */
+   Yos_start();
+
+   /* 理论上不会执行到这里，仅作防御 */
+   while (1)
+   {
+   }
  }
  
  /**

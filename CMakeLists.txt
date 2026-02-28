@@ -36,6 +36,11 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     USER/src/interrupts_cw32f030.c
     USER/src/syscalls.c
     USER/src/sysmem.c
+    USER/src/ulog/ulog.c
+    USER/src/ulog/ulog_port.c
+    USER/src/yos/pt_module.c
+    USER/src/yos/register_task.c
+    USER/src/yos/port/cw32f030/yos_hal_port.c
 )
 
 # Library sources
@@ -57,6 +62,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 # Include directories
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     USER/inc
+    USER/src/ulog
+    USER/src/yos
     Libraries/inc
     Libraries/inc/CMSIS
 )
@@ -64,6 +71,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Compile definitions
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     CW32F030
+    ULOG_ENABLED
 )
 
 # Remove wrong libob.a library dependency when using cpp files
