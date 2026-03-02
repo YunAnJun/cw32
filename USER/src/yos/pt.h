@@ -41,8 +41,8 @@ extern unsigned char thread_status;
  * @brief 信号量结构体
  */
 struct yos_sem_s {
-    uint32_t count;      /**< 当前计数值 */
-    uint32_t max_count;  /**< 最大计数值 */
+    volatile uint32_t count;      /**< 当前计数值 */
+    uint32_t max_count;           /**< 最大计数值 */
 };
 typedef struct yos_sem_s yos_sem_t;
 
@@ -850,12 +850,11 @@ do {						\
     do {                                               \
         uint32_t __state;                               \
         uint8_t __sent = 0;                            \
-        const void *__msg_src = (msg);             \
         PT_WAIT_UNTIL(pt, ({                          \
             __sent = 0;                                 \
             __state = Yos_hal_enter_critical();        \
             if ((mailbox)->valid == 0) {                \
-                memcpy((mailbox)->message, __msg_src, (mailbox)->message_size); \
+                memcpy((mailbox)->message, (msg), (mailbox)->message_size); \
                 (mailbox)->valid = 1;                   \
                 thread_status = SCHEDULE_ACTIVE;        \
                 __sent = 1;                             \
@@ -876,12 +875,11 @@ do {						\
     do {                                                \
         uint32_t __state;                                \
         uint8_t __received = 0;                          \
-        void *__msg_dst = (msg);                     \
         PT_WAIT_UNTIL(pt, ({                           \
             __received = 0;                             \
             __state = Yos_hal_enter_critical();          \
             if ((mailbox)->valid == 1) {                  \
-                memcpy(__msg_dst, (mailbox)->message, (mailbox)->message_size); \
+                memcpy((msg), (mailbox)->message, (mailbox)->message_size); \
                 (mailbox)->valid = 0;                     \
                 thread_status = SCHEDULE_ACTIVE;          \
                 __received = 1;                           \
@@ -902,11 +900,10 @@ do {						\
 #define PT_MAILBOX_RECEIVE_TIMEOUT(pt, mailbox, msg, timeout_ms, result) \
     do {                                                                       \
         result = PT_SEM_TIMEOUT;                                                \
-        void *__msg_dst = (msg);                                            \
         PT_WAIT_UNTIL_TIMEOUT(pt, ((mailbox)->valid == 1), timeout_ms, result);      \
         if (result == PT_SEM_SUCCESSFUL) {                                      \
             uint32_t __state = Yos_hal_enter_critical();                        \
-            memcpy(__msg_dst, (mailbox)->message, (mailbox)->message_size);     \
+            memcpy((msg), (mailbox)->message, (mailbox)->message_size);     \
             (mailbox)->valid = 0;                                                \
             thread_status = SCHEDULE_ACTIVE;                                      \
             Yos_hal_exit_critical(__state);                                       \

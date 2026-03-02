@@ -18,6 +18,7 @@
 
 /* 置 1 开启 UART/Shell 任务调试打印（使用 ulog 格式），方便排查乱码、丢字节等问题。
  * 调试打印会明显增加栈占用，若出现 stack_free=0 / recv len=0 请先改为 0 再测。 */
+#define SHELL_UART_DEBUG 1
 #ifndef SHELL_UART_DEBUG
 #define SHELL_UART_DEBUG  0
 #endif
@@ -85,7 +86,6 @@ void shell_uart_rx_irq_handler(void)
         if (uart_rx_awaiting_first_byte)
         {
             uart_rx_awaiting_first_byte = 0;
-            // uart_rx_sem_post_from_isr();
             PT_SEM_POST(&uart_rx_sem);
         }
     }
@@ -140,18 +140,36 @@ static char shell_task(struct pt *pt)
     {
         // SHELL_UART_DBG("mail status=%d", shell_mailbox.valid);
         PT_MAILBOX_RECEIVE(pt, &shell_mailbox, &recv);
-// #if SHELL_UART_DEBUG
-//         if (recv.len == 0) {
-//             /* len=0 不应出现（uart_rx 仅在 len>0 时发送），多为栈溢出写坏 mailbox_buf[0] */
-//             uint32_t free_stack = stack_free_bytes();
-//             ULOG_DEBUG("shell: recv len=0 -> stack_free=%lu (likely stack overflow)", (unsigned long)free_stack);
-//         } else {
-//             SHELL_UART_DBG("shell: recv len=%u", (unsigned)recv.len);
-//         }
-//         if (recv.len > NR_SHELL_MAX_LINE_SZ) {
-//             ULOG_DEBUG("shell: len=%u > NR_SHELL_MAX_LINE_SZ, clamp (possible corruption)", (unsigned)recv.len);
-//         }
-// #endif
+
+#if SHELL_UART_DEBUG
+        /* 调试：比较邮箱缓冲区与 recv 本地副本前 7 个字节是否一致，便于排查 mailbox 拷贝问题。
+         * 控制为多条短日志，避免单条日志参数过多导致栈占用和 UART 阻塞过久。 */
+        {
+            unsigned len_recv = recv.len;
+            unsigned len_mail = shell_mailbox_buf.len;
+            char hex_recv[3u * 7u + 1u];
+            char hex_mail[3u * 7u + 1u];
+            char *p;
+            unsigned u;
+
+            p = hex_recv;
+            for (u = 0; u < 7u; u++) {
+                p += sprintf(p, "%02x ", (unsigned char)recv.data[u]);
+            }
+            *p = '\0';
+
+            p = hex_mail;
+            for (u = 0; u < 7u; u++) {
+                p += sprintf(p, "%02x ", (unsigned char)shell_mailbox_buf.data[u]);
+            }
+            *p = '\0';
+
+            SHELL_UART_DBG("mailbox len=%u, recv.len=%u", len_mail, len_recv);
+            SHELL_UART_DBG("mailbox data first 7 bytes: %s", hex_mail);
+            SHELL_UART_DBG("recv    data first 7 bytes: %s", hex_recv);
+        }
+#endif
+
         /* 防止被破坏的 len 导致越界或向 shell 灌入过多字符 */
         if (recv.len > NR_SHELL_MAX_LINE_SZ)
             recv.len = NR_SHELL_MAX_LINE_SZ;
