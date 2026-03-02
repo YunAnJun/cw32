@@ -31,29 +31,28 @@
 #include "cw32f030_flash.h"
 #include "cw32f030_systick.h"
 #include "pt_module.h"
+#include "task_config.h"
 #include "ulog.h"
 #include "ulog_port.h"
+#if (SHELL_UART_TASK == 1)
+#include "shell_uart_task.h"
+#endif
+#if (PT_SEM_TEST == 1)
+#include "pt_sem_test.h"
+#endif
  /******************************************************************************
   * Local pre-processor symbols/macros ('#define')
   ******************************************************************************/
-//UARTx
-#define  DEBUG_USARTx                   CW_UART1
+/* UART 外设与 GPIO（与 main.h 中 DEBUG_USARTx 一致） */
 #define  DEBUG_USART_CLK                RCC_APB2_PERIPH_UART1
 #define  DEBUG_USART_APBClkENx          RCC_APBPeriphClk_Enable2
-#define  DEBUG_USART_BaudRate           115200
-// SYSCLK/HCLK/PCLK 将配置为 64MHz，所以这里使用 64MHz 作为串口时钟频率
-#define  DEBUG_USART_UclkFreq           64000000
- 
- //UARTx GPIO
- #define  DEBUG_USART_GPIO_CLK           RCC_AHB_PERIPH_GPIOA
- #define  DEBUG_USART_TX_GPIO_PORT       CW_GPIOA
- #define  DEBUG_USART_TX_GPIO_PIN        GPIO_PIN_8
- #define  DEBUG_USART_RX_GPIO_PORT       CW_GPIOA
- #define  DEBUG_USART_RX_GPIO_PIN        GPIO_PIN_9
- 
- //GPIO AF
- #define  DEBUG_USART_AFTX               PA08_AFx_UART1TXD()
- #define  DEBUG_USART_AFRX               PA09_AFx_UART1RXD()
+#define  DEBUG_USART_GPIO_CLK           RCC_AHB_PERIPH_GPIOA
+#define  DEBUG_USART_TX_GPIO_PORT       CW_GPIOA
+#define  DEBUG_USART_TX_GPIO_PIN        GPIO_PIN_8
+#define  DEBUG_USART_RX_GPIO_PORT       CW_GPIOA
+#define  DEBUG_USART_RX_GPIO_PIN        GPIO_PIN_9
+#define  DEBUG_USART_AFTX               PA08_AFx_UART1TXD()
+#define  DEBUG_USART_AFRX               PA09_AFx_UART1RXD()
  /******************************************************************************
   * Global variable definitions (declared in header file with 'extern')
   ******************************************************************************/
@@ -112,6 +111,18 @@
 
    ulog_port_init();
    ULOG_INFO("ulog ready (printf -> UART)");
+
+//    /* 栈 canary 填充，用于后续 stack_free_bytes() 检测是否栈溢出 */
+//    stack_fill_canary();
+
+#if (SHELL_UART_TASK == 1)
+   printf("\r\n[Shell] Ready. Type 'help' and Enter for commands.\r\n");
+   shell_uart_init();
+#endif
+
+#if (PT_SEM_TEST == 1)
+   pt_sem_test_init();
+#endif
 
    /* 启动 Y_OS 调度器（不会返回） */
    Yos_start();

@@ -19,6 +19,10 @@
 #include "interrupts_cw32f030.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "task_config.h"
+#if defined(SHELL_UART_TASK) && (SHELL_UART_TASK == 1)
+#include "shell_uart_task.h"
+#endif
 /* USER CODE END Includes */
 
 
@@ -359,6 +363,9 @@ void SPI2_IRQHandler(void)
 void UART1_IRQHandler(void)
 {
     /* USER CODE BEGIN */
+#if defined(SHELL_UART_TASK) && (SHELL_UART_TASK == 1)
+    shell_uart_rx_irq_handler();
+#endif
     /* USER CODE END */
 }
 

@@ -40,7 +40,13 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     USER/src/ulog/ulog_port.c
     USER/src/yos/pt_module.c
     USER/src/yos/register_task.c
+    USER/src/yos/pt_sem_test.c
     USER/src/yos/port/cw32f030/yos_hal_port.c
+    USER/src/shell_uart_task.c
+    USER/src/shell/nr_micro_shell_port.c
+    USER/src/shell/nr_micro_shell_core.c
+    USER/src/shell/nr_micro_shell_cmds.c
+    USER/src/lwrb/lwrb.c
 )
 
 # Library sources
@@ -62,8 +68,10 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 # Include directories
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     USER/inc
+    USER/src
     USER/src/ulog
     USER/src/yos
+    USER/src/shell
     Libraries/inc
     Libraries/inc/CMSIS
 )
@@ -72,6 +80,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     CW32F030
     ULOG_ENABLED
+    LWRB_DISABLE_ATOMIC
 )
 
 # Remove wrong libob.a library dependency when using cpp files

@@ -51,11 +51,21 @@ extern "C" {
 
 /* Exported macro ------------------------------------------------------------*/
 /* USER CODE BEGIN EM */
+/* 调试串口（Shell/printf 共用） */
+#ifndef DEBUG_USARTx
+#define DEBUG_USARTx                   CW_UART1
+#define DEBUG_USART_BaudRate           115200
+#define DEBUG_USART_UclkFreq           64000000
+#endif
 /* USER CODE END EM */
 
 
 /* Exported functions prototypes ---------------------------------------------*/
 /* USER CODE BEGIN EFP */
+/** 栈溢出检测：在 Yos_start 前调用一次填充 canary */
+void stack_fill_canary(void);
+/** 返回当前估算的剩余栈字节数（依赖 stack_fill_canary 已调用） */
+uint32_t stack_free_bytes(void);
 /* USER CODE END EFP */
 
 
