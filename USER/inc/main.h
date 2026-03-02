@@ -54,7 +54,7 @@ extern "C" {
 /* 调试串口（Shell/printf 共用） */
 #ifndef DEBUG_USARTx
 #define DEBUG_USARTx                   CW_UART1
-#define DEBUG_USART_BaudRate           115200
+#define DEBUG_USART_BaudRate           921600
 #define DEBUG_USART_UclkFreq           64000000
 #endif
 /* USER CODE END EM */
