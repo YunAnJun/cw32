@@ -29,9 +29,10 @@ uint32_t Yos_hal_get_tick_us(void)
 }
 
 /**
- * @brief 系统休眠（微秒）
+ * @brief 系统休眠（微秒），进入 CPU Sleep（WFI）以降低功耗
  * @param us 休眠时间（微秒）
- * @note 使用 SysTickDelay() 提供毫秒级休眠
+ * @note 与 sleep_task 配合：调度器空闲时在此进入 Sleep，由 SysTick（1ms）或其它中断唤醒
+ * @note 使用 WFI 循环，在等待期间 CPU 停转，仅遇中断唤醒再判断是否到点
  */
 void Yos_hal_sleep_us(uint32_t us)
 {
@@ -40,7 +41,11 @@ void Yos_hal_sleep_us(uint32_t us)
     {
         return;
     }
-    SysTickDelay(ms);
+    uint32_t wake_tick = GetTick() + ms;
+    while (GetTick() < wake_tick)
+    {
+        __WFI(); /* 进入 Sleep，由 SysTick / UART / GPIO 等中断唤醒 */
+    }
 }
 
 /**

@@ -17,6 +17,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "interrupts_cw32f030.h"
+#include "cw32f030_gpio.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "task_config.h"
@@ -165,6 +166,8 @@ void RCC_IRQHandler(void)
 void GPIOA_IRQHandler(void)
 {
     /* USER CODE BEGIN */
+    /* 低功耗唤醒：清除 PA01 中断标志（按键 KEY1/PA01 唤醒 Sleep/DeepSleep） */
+    GPIOA_INTFLAG_CLR(GPIOx_ICR_PIN1_Msk);
     /* USER CODE END */
 }
 

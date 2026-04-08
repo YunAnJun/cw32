@@ -34,6 +34,7 @@ add_executable(${CMAKE_PROJECT_NAME})
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     USER/src/main.c
     USER/src/interrupts_cw32f030.c
+    USER/src/cw32f030_pwr_modes.c
     USER/src/syscalls.c
     USER/src/sysmem.c
     USER/src/ulog/ulog.c
@@ -55,6 +56,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Libraries/src/cw32f030_rcc.c
     Libraries/src/cw32f030_gpio.c
     Libraries/src/cw32f030_flash.c
+    Libraries/src/cw32f030_pwr.c
+    Libraries/src/cw32f030_vc.c
     Libraries/src/cw32f030_iwdt.c
     Libraries/src/cw32f030_uart.c
     Libraries/src/cw32f030_systick.c

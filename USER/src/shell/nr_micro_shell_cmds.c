@@ -28,6 +28,10 @@
 #include "stdio.h"
 #include "stdlib.h"
 #include "string.h"
+#if (SHELL_UART_TASK == 1)
+#include "task_config.h"
+#include "cw32f030_pwr_modes.h"
+#endif
 
 int cmd_help(uint8_t argc, char **argv)
 {
@@ -179,6 +183,36 @@ int cmd_hex2dec(uint8_t argc, char **argv)
 }
 #endif
 
+#if (SHELL_UART_TASK == 1)
+int cmd_sleep(uint8_t argc, char **argv)
+{
+	(void)argc;
+	(void)argv;
+	shell_printf("Enter Sleep (PA01 to wake)...\r\n");
+#if defined(SLEEP_MODE)
+	SleepModeTest();
+	shell_printf("Woke from Sleep.\r\n");
+#else
+	shell_printf("Build is DEEPSLEEP_MODE, use 'deepsleep' instead.\r\n");
+#endif
+	return 0;
+}
+
+int cmd_deepsleep(uint8_t argc, char **argv)
+{
+	(void)argc;
+	(void)argv;
+	shell_printf("Enter DeepSleep (PA01 to wake)...\r\n");
+#if defined(DEEPSLEEP_MODE)
+	DeepSleepModeTest();
+	shell_printf("Woke from DeepSleep.\r\n");
+#else
+	shell_printf("Build is SLEEP_MODE, use 'sleep' instead.\r\n");
+#endif
+	return 0;
+}
+#endif
+
 #ifdef NR_SHELL_CMD_TIME
 int cmd_time(uint8_t argc, char **argv)
 {
@@ -226,6 +260,10 @@ int cmd_time(uint8_t argc, char **argv)
 struct cmd cmd_table[] = {
 	{ .name = "help", .func = cmd_help, .desc = "show this help" },
 	{ .name = "clear", .func = cmd_clear, .desc = "clear screen" },
+#if (SHELL_UART_TASK == 1)
+	{ .name = "sleep", .func = cmd_sleep, .desc = "enter Sleep (PA01 wake)" },
+	{ .name = "deepsleep", .func = cmd_deepsleep, .desc = "enter DeepSleep (PA01 wake)" },
+#endif
 
 #ifdef NR_SHELL_CMD_RD
 	{ .name = "rd", .func = cmd_rd, .desc = "read memory" },

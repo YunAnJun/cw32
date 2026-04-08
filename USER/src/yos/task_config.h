@@ -22,8 +22,8 @@
 /* 串口终端命令行（UART 中断 + lwrb + 邮箱 + nr_micro_shell） */
 #define SHELL_UART_TASK 1
 
-/* 低功耗管理任务（如不需要可关闭） */
-#define PT_POWER_MANAGE 0
+/* 低功耗管理任务：空闲时进入 Sleep（WFI），由 SysTick/按键/串口等唤醒 */
+#define PT_POWER_MANAGE 1
 
 #endif /* TASK_CONFIG_H */
 
